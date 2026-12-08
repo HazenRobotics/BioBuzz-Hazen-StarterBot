@@ -11,7 +11,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagLibrary;
 import org.firstinspires.ftc.vision.apriltag.AprilTagPoseFtc;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
@@ -30,10 +29,10 @@ public class AprilTagDetector {
     public void init(HardwareMap HW, Telemetry telemetry) {
         this.telemetry = telemetry;
 
-        AprilTagLibrary.Builder lib = new AprilTagLibrary.Builder();
-        for (int id = 30; id <= 45; id++) {
-            lib.addTag(id, "BioBuzz" + id, TAG_SIZE_INCHES, DistanceUnit.INCH);
-        }
+        //AprilTagLibrary.Builder lib = new AprilTagLibrary.Builder();
+        //for (int id = 30; id <= 45; id++) {
+        //    lib.addTag(id, "BioBuzz" + id, TAG_SIZE_INCHES, DistanceUnit.INCH);
+        //}
 
         aprilTagProcessor = new AprilTagProcessor.Builder()
                 .setDrawTagID(true)
@@ -41,7 +40,7 @@ public class AprilTagDetector {
                 .setDrawAxes(true)
                 .setDrawCubeProjection(true)
                 .setOutputUnits(DistanceUnit.INCH, AngleUnit.DEGREES)
-                .setTagLibrary(lib.build())
+                //.setTagLibrary(lib.build())
                 .build();
 
         VisionPortal.Builder builder = new VisionPortal.Builder();
@@ -58,9 +57,13 @@ public class AprilTagDetector {
         for (AprilTagDetection tag: detectedTags) {
             if (tag instanceof AprilTagClusterDetection) {
                 AprilTagClusterDetection cluster = (AprilTagClusterDetection) tag;
-                telemetry.addData("tag", cluster.metadata.name);
+                telemetry.addData("cluster", cluster.metadata.name);
                 telemetry.addData("percent", cluster.percentClusterFound);
+            } else if (tag instanceof AprilTagSingleDetection) {
+                AprilTagSingleDetection single = (AprilTagSingleDetection) tag;
+                telemetry.addData("tag", single.id);
             }
+            telemetry.addLine("==============");
         }
     }
 
@@ -68,15 +71,15 @@ public class AprilTagDetector {
         return detectedTags;
     }
 
-    public AprilTagSingleDetection getTagById(int id) {
+    public AprilTagClusterDetection getClusterByName(String name) {
         if (detectedTags == null) {
             return null;
         }
         for (AprilTagDetection detection : detectedTags) {
-            if (detection instanceof AprilTagSingleDetection) {
-                AprilTagSingleDetection single = (AprilTagSingleDetection) detection;
-                if (single.id == id) {
-                    return single;
+            if (detection instanceof AprilTagClusterDetection) {
+                AprilTagClusterDetection cluster = (AprilTagClusterDetection) detection;
+                if (cluster.metadata.name.equals(name)) {
+                    return cluster;
                 }
             }
         }
@@ -85,13 +88,7 @@ public class AprilTagDetector {
     }
 
 
-    public AprilTagPoseFtc getPos(int id) {return getTagById(id).ftcPose;}
-    public double getPosX(int id) {return getTagById(id).ftcPose.x;}
-    public double getPosY(int id) {return getTagById(id).ftcPose.y;}
-    public double getPosZ(int id) {return getTagById(id).ftcPose.z;}
-    public double getPosBearing(int id) {return getTagById(id).ftcPose.bearing;}
-    public double getPosRange(int id) {return getTagById(id).ftcPose.range;}
-
+    public AprilTagPoseFtc getPos(String name) {return getClusterByName(name).ftcPose;}
 
     public void stop() {
         if (visionPortal != null) {

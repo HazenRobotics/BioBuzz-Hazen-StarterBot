@@ -76,7 +76,6 @@ public class ShootBlue extends OpMode {
             })
             .setDone(() -> timer.seconds() >= 6)
             .setEnd(endCondition -> {
-                launcher.idleLauncher();
                 windmill.stopWindmill();
             });
 
@@ -101,8 +100,11 @@ public class ShootBlue extends OpMode {
             .setDone(() -> !shovel.getStatus());
 
     public Command powerUpLauncher = Command.build()
-            .setStart(() -> launcher.startLauncher())
-            .setDone(() -> launcher.isTargetVelocity());
+            .setStart(() -> {
+                launcher.startLauncher();
+                timer.reset();
+            })
+            .setDone(() -> launcher.isTargetVelocity() || timer.seconds() > 2);
 
     public Command powerDownLauncher = Command.build()
             .setStart(() -> launcher.stopLauncher())
@@ -111,8 +113,8 @@ public class ShootBlue extends OpMode {
     private Command routine() {
         return sequential(
                 powerUpLauncher,
-                follow(follower, startToShoot()),
                 shootThree,
+                follow(follower, startToShoot()),
                 shovelDown,
                 follow(follower, shootToFlower()),
                 intakeFlower,
@@ -136,6 +138,9 @@ public class ShootBlue extends OpMode {
         launcher = new Launcher(hardwareMap);
         intake = new Intake(hardwareMap);
         shovel = new Shovel(hardwareMap);
+
+        launcher.changeVelocity(Launcher.VelocityTable.MID_FAR);
+        launcher.updateTargetVelocity();
     }
 
     public void start() {
@@ -147,5 +152,17 @@ public class ShootBlue extends OpMode {
     public void loop() {
         follower.update();
         Scheduler.execute();
+
+        if (Scheduler.isScheduled(follow(follower,backUpToShoot2()))) {
+            launcher.changeVelocity(Launcher.VelocityTable.MID_CLOSE);
+            launcher.updateTargetVelocity();
+        }
+
+        telemetry.addData("right launcher current velocity", launcher.getRightVelocity());
+        telemetry.addData("left launcher current velocity", launcher.getLeftVelocity());
+        telemetry.addData("target Velocity", launcher.target_velocity);
+        telemetry.addData("is target Velocity", launcher.isTargetVelocity());
+        telemetry.addData("current for left launcher", launcher.getLeftCurrent());
+        telemetry.addData("current for right launcher", launcher.getRightCurrent());
     }
 }
