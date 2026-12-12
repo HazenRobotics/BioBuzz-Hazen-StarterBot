@@ -86,6 +86,8 @@ public class FarBlue extends OpMode {
 
     @Override
     public void loop() {
+        follower.update();
+        Scheduler.execute();
         aprilTagDetector.update();
 
         cluster = aprilTagDetector.getClusterByName(clusterName);
