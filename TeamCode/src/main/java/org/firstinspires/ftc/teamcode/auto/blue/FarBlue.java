@@ -46,7 +46,8 @@ public class FarBlue extends OpMode {
 
     Pose startPose = poseFactory.of(80.9, 9.23, 90);
     Pose forwardPose = poseFactory.of(80.9, 27.69, 90);
-    Pose flowerAlignPose = poseFactory.of(94.54, 27.69, -90);
+    Pose flowerAlignPose = poseFactory.of(94.54, 27.69, 90);
+    Pose flowerPose = poseFactory.of(94.54, 16, 90);
 
     Path startToForward() {
         return line(startPose, forwardPose).linear(startPose, forwardPose);
@@ -56,12 +57,19 @@ public class FarBlue extends OpMode {
         return line(forwardPose, flowerAlignPose).linear(forwardPose, flowerAlignPose);
     }
 
+    Path alignToFlower() {
+        return line(flowerAlignPose, flowerPose).linear(flowerAlignPose, flowerPose);
+    }
+
     private Command routine() {
         return sequential(
                 autoUtils.powerUpLauncher,
-                autoUtils.shootThree,
+                autoUtils.lastShoot,
                 follow(follower, startToForward()),
-                follow(follower, forwardToAlign())
+                follow(follower, forwardToAlign()),
+                autoUtils.shovelDown,
+                follow(follower, alignToFlower()),
+                autoUtils.intakeFlower
         );
     }
 
