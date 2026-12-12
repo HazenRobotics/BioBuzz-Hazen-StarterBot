@@ -19,7 +19,7 @@ public class Windmill {
     }
 
     public void startWindmill() {
-        windmill.setPower(0.5);
+        windmill.setPower(0.8);
     }
 
     public void stopWindmill() {

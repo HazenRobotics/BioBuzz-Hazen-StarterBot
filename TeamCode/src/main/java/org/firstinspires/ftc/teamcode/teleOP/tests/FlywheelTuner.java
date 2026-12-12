@@ -4,15 +4,16 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 // thank you, Michael
 @TeleOp(name = "FlywheelTuner", group = "tests")
 public class FlywheelTuner extends OpMode {
     public DcMotorEx flywheelMotorLeft;
-    //public DcMotorEx flywheelMotorRight;
+    public DcMotorEx flywheelMotorRight;
     public double MIN_targetVelocity = 1250;
-    public double MAX_TargetVelocity = 1300;
+    public double MAX_TargetVelocity = 1295;
     public double curTargetVelocity = MIN_targetVelocity;
     public double F = 0;
     public double P = 0;
@@ -33,13 +34,13 @@ public class FlywheelTuner extends OpMode {
         flywheelMotorLeft = hardwareMap.get(DcMotorEx.class, "leftLauncher");
         flywheelMotorLeft.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        //flywheelMotorRight = hardwareMap.get(DcMotorEx.class, "rightLauncher");
-        //flywheelMotorRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        //flywheelMotorRight.setDirection(DcMotorSimple.Direction.REVERSE);
+        flywheelMotorRight = hardwareMap.get(DcMotorEx.class, "rightLauncher");
+        flywheelMotorRight.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        flywheelMotorRight.setDirection(DcMotorSimple.Direction.REVERSE);
 
         PIDFCoefficients pidfcoefficients = new PIDFCoefficients(P, 0, 0, F);
         flywheelMotorLeft.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfcoefficients);
-        //flywheelMotorRight.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfcoefficients);
+        flywheelMotorRight.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfcoefficients);
 
         telemetry.addData("Status", "Init complete");
         telemetry.update();
@@ -97,10 +98,10 @@ public class FlywheelTuner extends OpMode {
         // new pidf coefficients
         PIDFCoefficients pidfcoefficients = new PIDFCoefficients(P, 0, 0, F);
         flywheelMotorLeft.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfcoefficients);
-        //flywheelMotorRight.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfcoefficients);
+        flywheelMotorRight.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, pidfcoefficients);
 
         flywheelMotorLeft.setVelocity(curTargetVelocity);
-        //flywheelMotorRight.setVelocity(curTargetVelocity);
+        flywheelMotorRight.setVelocity(curTargetVelocity);
 
         double curVelocityLeft = flywheelMotorLeft.getVelocity();
         double error = curTargetVelocity - curVelocityLeft;

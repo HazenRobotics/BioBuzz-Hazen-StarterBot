@@ -16,7 +16,7 @@ public class Launcher {
     public static final int IDLE_VELOCITY = 900;
     public enum VelocityTable {
         MID_CLOSE(1250),
-        MID_FAR(1295),
+        MID_FAR(1250),
         CANNOT_SHOOT(IDLE_VELOCITY);
 
         private int velocity;
@@ -39,6 +39,9 @@ public class Launcher {
     private final double F = 13.6070;
     private final double P = 4.0963;
 
+    private boolean justShot;
+    public int shots;
+
     public Launcher(HardwareMap HW) {
         rightLauncher = HW.get(DcMotorEx.class, "rightLauncher");
         rightLauncher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -52,6 +55,9 @@ public class Launcher {
         leftLauncher.setDirection(DcMotorSimple.Direction.REVERSE);
         leftLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         leftLauncher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(P, 0, 0, F));
+
+        justShot = false;
+        shots = 0;
     }
 
     public void changeVelocity(VelocityTable newVelocity) {
@@ -97,16 +103,21 @@ public class Launcher {
         return rightLauncher.getCurrent(CurrentUnit.AMPS);
     }
 
-    public int justShot() {
-        int shot;
+
+    // fix this
+    public void updateShot() {
+
         if (getLeftCurrent() >= 0.85 || getRightCurrent() >= 0.85) {
-            shot = 1;
-        }
-        else {
-            shot = 0;
+            justShot = true;
         }
 
+        if (justShot) {
+            shots++;
+            justShot = false;
+        }
+    }
 
-        return shot;
+    public boolean didJustShoot() {
+        return getLeftCurrent() >= 1.1;
     }
 }

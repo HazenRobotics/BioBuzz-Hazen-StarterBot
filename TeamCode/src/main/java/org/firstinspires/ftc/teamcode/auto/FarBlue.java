@@ -1,0 +1,100 @@
+package org.firstinspires.ftc.teamcode.auto;
+
+import static com.pedropathing.api.Paths.line;
+import static com.pedropathing.ivy.Scheduler.schedule;
+import static com.pedropathing.ivy.groups.Groups.sequential;
+import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.follower.Follower;
+import com.pedropathing.ivy.Command;
+import com.pedropathing.ivy.Scheduler;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.AprilTagDetector;
+import org.firstinspires.ftc.teamcode.subsystems.AutoUtils;
+import org.firstinspires.ftc.teamcode.subsystems.Launcher;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
+
+
+@Autonomous
+public class FarBlue extends OpMode {
+
+    Follower follower;
+    PoseFactory poseFactory = PoseFactory.degrees();
+
+    AprilTagDetector aprilTagDetector = new AprilTagDetector();
+
+    AutoUtils autoUtils;
+
+    AprilTagClusterDetection cluster;
+
+    private boolean hasStartedPathing;
+
+    private final String clusterName = "BLUE AUDIENCE";
+
+    Pose startPose = poseFactory.of(80.9, 9.23, 90);
+    Pose forwardPose = poseFactory.of(80.9, 27.69, 90);
+    Pose flowerAlignPose = poseFactory.of(94.54, 27.69, -90);
+
+    Path startToForward() {
+        return line(startPose, forwardPose).linear(startPose, forwardPose);
+    }
+
+    Path forwardToAlign() {
+        return line(forwardPose, flowerAlignPose).linear(forwardPose, flowerAlignPose);
+    }
+
+    private Command routine() {
+        return sequential(
+                autoUtils.powerUpLauncher,
+                autoUtils.shootThree,
+                follow(follower, startToForward()),
+                follow(follower, forwardToAlign())
+        );
+    }
+
+    @Override
+    public void init() {
+        Scheduler.reset();
+        follower = Constants.create(hardwareMap);
+        follower.setPose(startPose);
+
+        hasStartedPathing = false;
+
+        autoUtils = new AutoUtils(hardwareMap);
+        aprilTagDetector.init(hardwareMap, telemetry);
+
+        autoUtils.launcher.changeVelocity(Launcher.VelocityTable.MID_FAR);
+        autoUtils.launcher.updateTargetVelocity();
+    }
+
+    public void start() {
+
+    }
+
+    @Override
+    public void loop() {
+        aprilTagDetector.update();
+
+        while (!cluster.metadata.name.equals(clusterName)) {
+            cluster = aprilTagDetector.getClusterByName(clusterName);
+
+            if (cluster.metadata.name.equals(clusterName)) {
+                hasStartedPathing = true;
+            }
+        }
+
+    if (hasStartedPathing) {
+        schedule(routine());
+        hasStartedPathing = false;
+    }
+
+
+
+    }
+}

@@ -9,15 +9,19 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Launcher;
 import org.firstinspires.ftc.teamcode.subsystems.Shovel;
 import org.firstinspires.ftc.teamcode.subsystems.Windmill;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagPoseFtc;
+
+import java.util.List;
 
 @TeleOp
 public class MainTeleOP extends LinearOpMode {
 
-    final String NORTH_RED_CLUSTER = "RED AUDIENCE";
-    final String SOUTH_RED_CLUSTER = "RED SCORING";
-    final String NORTH_BLUE_CLUSTER = "BLUE SCORING";
-    final String SOUTH_BLUE_CLUSTER = "BLUE AUDIENCE";
+    public final String NORTH_RED_CLUSTER = "RED AUDIENCE";
+    public final String SOUTH_RED_CLUSTER = "RED SCORING";
+    public final String NORTH_BLUE_CLUSTER = "BLUE SCORING";
+    public final String SOUTH_BLUE_CLUSTER = "BLUE AUDIENCE";
 
     enum SystemState {
         IDLE,
@@ -34,7 +38,7 @@ public class MainTeleOP extends LinearOpMode {
         NONE
     }
 
-    ClusterToTrack clusterToTrack;
+    public ClusterToTrack clusterToTrack;
 
     final String[] blueClusters = {NORTH_BLUE_CLUSTER, SOUTH_BLUE_CLUSTER};
     final String[] redClusters = {NORTH_RED_CLUSTER, SOUTH_RED_CLUSTER};
@@ -46,7 +50,11 @@ public class MainTeleOP extends LinearOpMode {
     Shovel shovel;
     AprilTagDetector aprilTagDetector = new AprilTagDetector();
 
+
+    AprilTagClusterDetection cluster;
     AprilTagPoseFtc pos;
+
+    List<AprilTagClusterDetection> detectedClusters;
 
     @Override
     public void runOpMode() throws InterruptedException {
@@ -67,6 +75,7 @@ public class MainTeleOP extends LinearOpMode {
         waitForStart();
         shovel.fold();
 
+
         while (opModeIsActive()) {
             aprilTagDetector.update();
 
@@ -75,24 +84,12 @@ public class MainTeleOP extends LinearOpMode {
             rotate = -gamepad1.right_stick_x;
             drive.drive(forward, rotate, strafe);
 
-//            if (aprilTagDetector.getClusterByName(NORTH_RED_CLUSTER) != null) {
-//                pos = aprilTagDetector.getPos(NORTH_RED_CLUSTER);
-//                checkShot();
-//            } else if (aprilTagDetector.getClusterByName(SOUTH_RED_CLUSTER) != null) {
-//                southRedPos = aprilTagDetector.getPos(SOUTH_RED_CLUSTER);
-//                checkShot();
-//            } else if (aprilTagDetector.getClusterByName(NORTH_BLUE_CLUSTER) != null) {
-//                northBluePos = aprilTagDetector.getPos(NORTH_BLUE_CLUSTER);
-//                checkShot();
-//            } else if (aprilTagDetector.getClusterByName(SOUTH_BLUE_CLUSTER) != null) {
-//                southBluePos = aprilTagDetector.getPos(SOUTH_BLUE_CLUSTER);
-//                checkShot();
-//            }
 
-            if (clusterToTrack == ClusterToTrack.RED) {
-                if (aprilTagDetector.getClusterByName(redClusters[0]) != null)
-                    pos = aprilTagDetector.getPos(redClusters[0]);
-            }
+            detectedClusters = aprilTagDetector.getDetectedClusters();
+
+
+
+            updateTargetPos();
 
             updateActions();
             launcher.startLauncher();
@@ -108,8 +105,26 @@ public class MainTeleOP extends LinearOpMode {
             telemetry.addData("Cluster being tracked", clusterToTrack);
             telemetry.addData("current for left launcher", launcher.getLeftCurrent());
             telemetry.addData("current for right launcher", launcher.getRightCurrent());
-            telemetry.addData("Did robot just shoot", launcher.justShot());
             telemetry.update();
+        }
+
+    }
+
+
+    public void updateTargetPos() {
+        pos = null;
+        for (AprilTagClusterDetection thisCluster : detectedClusters) {
+            switch (clusterToTrack) {
+                case RED:
+                    if (thisCluster.metadata.name.equals(NORTH_RED_CLUSTER) || thisCluster.metadata.name.equals(SOUTH_RED_CLUSTER)) {
+                        pos = thisCluster.ftcPose;
+                    }
+                    break;
+                case BLUE:
+                    if (thisCluster.metadata.name.equals(NORTH_BLUE_CLUSTER) || thisCluster.metadata.name.equals(SOUTH_BLUE_CLUSTER)) {
+                        pos = thisCluster.ftcPose;
+                    }
+            }
         }
 
     }
@@ -135,12 +150,10 @@ public class MainTeleOP extends LinearOpMode {
                 intake.stopIntake();
                 intake.stopIntakeWheels();
                // launcher.stopLauncher();
-                windmill.stopWindmill();
                 break;
             case INTAKE:
                 intake.startIntake();
                 intake.startIntakeWheels();
-                windmill.stopWindmill();
                 //launcher.stopLauncher();
                 break;
 //            case SHOOT:
@@ -163,11 +176,12 @@ public class MainTeleOP extends LinearOpMode {
         if (gamepad1.rightBumperWasPressed()) {
             systemState = SystemState.INTAKE;
         }
-        if (gamepad1.left_trigger > 0.1) {
+        if (gamepad1.left_trigger >= 0.1) {
             windmill.startWindmill();
         } else {
             windmill.stopWindmill();
         }
+
         if (gamepad1.bWasPressed()) {
             systemState = SystemState.IDLE;
         }
