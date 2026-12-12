@@ -107,7 +107,12 @@ public class FarBlue extends OpMode {
                 break;
         }
 
-
+        telemetry.addData("right launcher current velocity", autoUtils.launcher.getRightVelocity());
+        telemetry.addData("left launcher current velocity", autoUtils.launcher.getLeftVelocity());
+        telemetry.addData("target Velocity", autoUtils.launcher.target_velocity);
+        telemetry.addData("is target Velocity", autoUtils.launcher.isTargetVelocity());
+        telemetry.addData("balls shot", autoUtils.shot);
+        telemetry.update();
 
     }
 }
