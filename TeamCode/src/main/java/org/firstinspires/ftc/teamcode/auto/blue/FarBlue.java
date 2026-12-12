@@ -13,6 +13,7 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 import org.firstinspires.ftc.teamcode.subsystems.AprilTagDetector;
@@ -41,6 +42,8 @@ public class FarBlue extends OpMode {
 
     AprilTagClusterDetection cluster;
 
+    ElapsedTime autoTime = new ElapsedTime();
+
 
     private final String clusterName = "BLUE AUDIENCE";
 
@@ -49,7 +52,7 @@ public class FarBlue extends OpMode {
     Pose startPose = poseFactory.of(80.9, 9.23, 90);
     Pose forwardPose = poseFactory.of(80.9, 27.69, 90);
     Pose flowerAlignPose = poseFactory.of(94.54, 27.69, 90);
-    Pose flowerPose = poseFactory.of(94.54, 16, 90);
+    Pose flowerPose = poseFactory.of(94.54, 13, 90);
 
     Path startToForward() {
         return line(startPose, forwardPose).linear(startPose, forwardPose);
@@ -63,15 +66,30 @@ public class FarBlue extends OpMode {
         return line(flowerAlignPose, flowerPose).linear(flowerAlignPose, flowerPose);
     }
 
+    Path flowerToAlign() {
+        return line(flowerPose, flowerAlignPose).linear(flowerPose, flowerAlignPose);
+    }
+
+    Path alignToStart() {
+        return line(flowerAlignPose, startPose).linear(flowerAlignPose, startPose);
+    }
+
     private Command routine() {
         return sequential(
                 autoUtils.powerUpLauncher,
                 autoUtils.lastShoot,
+                autoUtils.powerDownLauncher,
                 follow(follower, startToForward()),
                 follow(follower, forwardToAlign()),
                 autoUtils.shovelDown,
                 follow(follower, alignToFlower()),
-                autoUtils.intakeFlower
+                autoUtils.intakeFlower,
+                follow(follower, flowerToAlign()),
+                autoUtils.shovelUp,
+                follow(follower, alignToStart()),
+                autoUtils.powerUpLauncher,
+                autoUtils.lastShoot,
+                autoUtils.powerDownLauncher
         );
     }
 
@@ -92,7 +110,7 @@ public class FarBlue extends OpMode {
     }
 
     public void start() {
-
+        autoTime.reset();
     }
 
     @Override
@@ -103,6 +121,9 @@ public class FarBlue extends OpMode {
 
         cluster = aprilTagDetector.getClusterByName(clusterName);
 
+        if (autoTime.seconds() >= 25) {
+            // TODO: add code to stop whatever is happening and go park
+        }
 
         if (cluster.metadata != null) {
             if (cluster.metadata.name.equals(clusterName) && !hasStarted) {
@@ -126,6 +147,7 @@ public class FarBlue extends OpMode {
         telemetry.addData("target Velocity", autoUtils.launcher.target_velocity);
         telemetry.addData("is target Velocity", autoUtils.launcher.isTargetVelocity());
         telemetry.addData("balls shot", autoUtils.shot);
+        telemetry.addData("time", autoTime.seconds());
         telemetry.update();
 
     }
