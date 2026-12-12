@@ -65,6 +65,7 @@ public class FarBlue extends OpMode {
         follower.setPose(startPose);
 
         hasStartedPathing = false;
+        cluster = aprilTagDetector.getClusterByName("fail");
 
         autoUtils = new AutoUtils(hardwareMap);
         aprilTagDetector.init(hardwareMap, telemetry);
@@ -89,10 +90,10 @@ public class FarBlue extends OpMode {
             }
         }
 
-    if (hasStartedPathing) {
-        schedule(routine());
-        hasStartedPathing = false;
-    }
+        if (hasStartedPathing) {
+            schedule(routine());
+            hasStartedPathing = false;
+        }
 
 
 
