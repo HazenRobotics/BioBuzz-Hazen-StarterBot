@@ -27,13 +27,20 @@ public class FarBlue extends OpMode {
     Follower follower;
     PoseFactory poseFactory = PoseFactory.degrees();
 
+    enum State {
+        IDLE,
+        START,
+        RUNNING
+    }
+
+    State state;
+
     AprilTagDetector aprilTagDetector = new AprilTagDetector();
 
     AutoUtils autoUtils;
 
     AprilTagClusterDetection cluster;
 
-    private boolean hasStartedPathing;
 
     private final String clusterName = "BLUE AUDIENCE";
 
@@ -64,8 +71,7 @@ public class FarBlue extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
 
-        hasStartedPathing = false;
-        cluster = aprilTagDetector.getClusterByName("fail");
+        state = State.IDLE;
 
         autoUtils = new AutoUtils(hardwareMap);
         aprilTagDetector.init(hardwareMap, telemetry);
@@ -82,17 +88,23 @@ public class FarBlue extends OpMode {
     public void loop() {
         aprilTagDetector.update();
 
-        while (!cluster.metadata.name.equals(clusterName)) {
-            cluster = aprilTagDetector.getClusterByName(clusterName);
+        cluster = aprilTagDetector.getClusterByName(clusterName);
 
+
+        if (cluster != null) {
             if (cluster.metadata.name.equals(clusterName)) {
-                hasStartedPathing = true;
+                state = State.START;
             }
         }
 
-        if (hasStartedPathing) {
-            schedule(routine());
-            hasStartedPathing = false;
+        switch (state) {
+            case IDLE:
+            case RUNNING:
+                break;
+            case START:
+                schedule(routine());
+                state = State.RUNNING;
+                break;
         }
 
 
