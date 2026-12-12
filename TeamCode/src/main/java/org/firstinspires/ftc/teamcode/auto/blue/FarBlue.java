@@ -44,6 +44,8 @@ public class FarBlue extends OpMode {
 
     private final String clusterName = "BLUE AUDIENCE";
 
+    private boolean hasStarted;
+
     Pose startPose = poseFactory.of(80.9, 9.23, 90);
     Pose forwardPose = poseFactory.of(80.9, 27.69, 90);
     Pose flowerAlignPose = poseFactory.of(94.54, 27.69, 90);
@@ -79,6 +81,7 @@ public class FarBlue extends OpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
 
+        hasStarted = false;
         state = State.IDLE;
 
         autoUtils = new AutoUtils(hardwareMap);
@@ -102,8 +105,9 @@ public class FarBlue extends OpMode {
 
 
         if (cluster.metadata != null) {
-            if (cluster.metadata.name.equals(clusterName)) {
+            if (cluster.metadata.name.equals(clusterName) && !hasStarted) {
                 state = State.START;
+                hasStarted = true;
             }
         }
 
