@@ -85,7 +85,7 @@ public class AutoUtils {
                 }
 
             })
-            .setDone(() -> shot >= 3 || timer.seconds() >= 4)
+            .setDone(() -> timer.seconds() >= 4)
             .setEnd(endCondition -> {
                 windmill.stopWindmill();
             });
