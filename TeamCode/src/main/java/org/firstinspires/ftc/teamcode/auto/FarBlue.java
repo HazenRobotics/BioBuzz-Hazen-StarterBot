@@ -91,7 +91,7 @@ public class FarBlue extends OpMode {
         cluster = aprilTagDetector.getClusterByName(clusterName);
 
 
-        if (cluster != null) {
+        if (cluster.metadata != null) {
             if (cluster.metadata.name.equals(clusterName)) {
                 state = State.START;
             }
